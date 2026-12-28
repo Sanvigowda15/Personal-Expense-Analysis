@@ -1,0 +1,45 @@
+
+import pandas as pd
+from pathlib import Path
+
+# Get the location of the CSV file
+DATA_FILE = Path(__file__).resolve().parent.parent / "data" / "expenses.csv"
+
+
+# Function to analyse expenses
+def expense_analysis():
+
+    print("\n----- EXPENSE ANALYSIS -----")
+
+    # Check whether CSV file exists
+    if not DATA_FILE.exists():
+        print("No expenses found.")
+        return
+
+    # Read expenses
+    df = pd.read_csv(DATA_FILE)
+
+    if df.empty:
+        print("No expenses recorded yet.")
+        return
+
+    # Calculate expense statistics
+    total_expenses = df["amount"].sum()
+    total_transactions = len(df)
+    average_expense = df["amount"].mean()
+    highest_expense = df["amount"].max()
+    lowest_expense = df["amount"].min()
+
+    # Display results
+    print("\n----- EXPENSE SUMMARY -----")
+
+    print(f"Total Amount Spent: Rs. {total_expenses:.2f}")
+    print(f"Total Transactions: {total_transactions}")
+    print(f"Average Expense: Rs. {average_expense:.2f}")
+    print(f"Highest Expense: Rs. {highest_expense:.2f}")
+    print(f"Lowest Expense: Rs. {lowest_expense:.2f}")
+
+
+# Run the function
+if __name__ == "__main__":
+    expense_analysis()
