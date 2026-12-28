@@ -1,4 +1,3 @@
-
 import pandas as pd
 from pathlib import Path
 
@@ -58,6 +57,15 @@ def expense_analysis():
             "Percentage": lambda x: f"{x:.2f}%"
         }
     ))
+
+    # Payment method-wise expense analysis
+    print("\n----- PAYMENT METHOD-WISE EXPENSES -----")
+
+    payment_expenses = df.groupby("payment_method")["amount"].sum()
+    payment_expenses = payment_expenses.sort_values(ascending=False)
+
+    print(payment_expenses.to_string())
+
 
     # Monthly expense analysis
     print("\n----- MONTHLY EXPENSE ANALYSIS -----")
