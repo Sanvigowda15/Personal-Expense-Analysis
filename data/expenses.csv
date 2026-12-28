@@ -1,7 +1,7 @@
 expense_id,date,category,description,amount,payment_method
-1,2026-12-28,Food,burger,215.0,online
-2,2026-12-28,clothes,Jeans,883.0,online
-3,2026-12-28,clothes,T-shits,931.0,Upi
-5,2026-12-27,Drink,Coffee,25.0,upi
-6,2026-12-27,Drink,Cranberry Juice,250.0,cash
-7,2026-12-27,Travel,Metro,40.0,card
+1,28-12-2026,Food,burger,215,online
+2,28-12-2026,clothes,Jeans,883,online
+3,28-12-2026,clothes,T-shits,931,Upi
+5,27-12-2026,Drink,Coffee,25,upi
+6,27-12-2026,Drink,Cranberry Juice,250,cash
+7,27-12-2026,Travel,Metro,40,card
