@@ -99,6 +99,73 @@ def view_expenses():
     print(df.to_string(index=False))
 
 
+# Function to update an existing expense
+def update_expense():
+
+    print("\n----- UPDATE EXPENSE -----")
+
+    if not DATA_FILE.exists():
+        print("No expenses found.")
+        return
+
+    df = pd.read_csv(DATA_FILE)
+
+    if df.empty:
+        print("No expenses available to update.")
+        return
+
+    # Display existing expenses
+    print(df.to_string(index=False))
+
+    try:
+        # Ask for expense ID
+        expense_id = int(input("\nEnter Expense ID to update: "))
+
+        # Check whether ID exists
+        if expense_id not in df["expense_id"].values:
+            print("Expense ID not found.")
+            return
+
+        # Find the matching expense
+        index = df.index[df["expense_id"] == expense_id][0]
+
+        print("\nEnter new details:")
+
+        date = input("Enter new date (YYYY-MM-DD): ")
+
+        # Validate date format
+        datetime.strptime(date, "%Y-%m-%d")
+
+        category = input("Enter new category: ")
+        description = input("Enter new description: ")
+
+        amount = float(input("Enter new amount: "))
+
+        if amount <= 0:
+            print("Amount must be greater than zero.")
+            return
+
+        payment_method = input("Enter new payment method: ")
+
+        # Update the selected row
+        df.loc[index, "date"] = date
+        df.loc[index, "category"] = category
+        df.loc[index, "description"] = description
+        df.loc[index, "amount"] = amount
+        df.loc[index, "payment_method"] = payment_method
+
+        # Save updated data
+        df.to_csv(DATA_FILE, index=False)
+
+        print("\nExpense updated successfully!")
+
+    except ValueError:
+        print("Invalid input. Please enter a valid ID, date, and amount.")
+
+    except PermissionError:
+        print("Cannot access the CSV file. Close it if it is open elsewhere.")
+
+
 # Main menu
 def main():
 
@@ -107,7 +174,8 @@ def main():
         print("\n===== PERSONAL EXPENSE ANALYSIS SYSTEM =====")
         print("1. Add Expense")
         print("2. View All Expenses")
-        print("3. Exit")
+        print("3. Update Expense")
+        print("4. Exit")
 
         choice = input("\nEnter your choice: ")
 
@@ -118,11 +186,14 @@ def main():
             view_expenses()
 
         elif choice == "3":
+            update_expense()
+
+        elif choice == "4":
             print("Thank you for using the Expense Analysis System!")
             break
 
         else:
-            print("Invalid choice. Please select 1, 2, or 3.")
+            print("Invalid choice. Please select 1, 2, 3, or 4.")
 
 
 # Run the application
