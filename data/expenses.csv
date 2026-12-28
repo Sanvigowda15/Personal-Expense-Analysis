@@ -1,0 +1,2 @@
+expense_id,date,category,description,amount,payment_method
+1,2026-12-28,Food,burger,215.0,online
