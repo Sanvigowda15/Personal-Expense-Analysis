@@ -39,6 +39,31 @@ def expense_analysis():
     print(f"Highest Expense: Rs. {highest_expense:.2f}")
     print(f"Lowest Expense: Rs. {lowest_expense:.2f}")
 
+    # Category-wise expense analysis
+    print("\n----- CATEGORY-WISE EXPENSE ANALYSIS -----")
+
+    category_expenses = df.groupby("category")["amount"].sum()
+
+    category_expenses = category_expenses.sort_values(
+        ascending=False
+    )
+
+    category_percentage = (
+        category_expenses / total_expenses
+    ) * 100
+
+    category_summary = pd.DataFrame({
+        "Total Amount": category_expenses,
+        "Percentage": category_percentage
+    })
+
+    print(category_summary.to_string(
+        formatters={
+            "Total Amount": lambda x: f"Rs. {x:.2f}",
+            "Percentage": lambda x: f"{x:.2f}%"
+        }
+    ))
+
 
 # Run the function
 if __name__ == "__main__":
