@@ -208,6 +208,73 @@ def delete_expense():
         print("Cannot access the CSV file. Close it if it is open elsewhere.")
 
 
+# Function to search expenses
+def search_expense():
+
+    print("\n----- SEARCH EXPENSE -----")
+
+    if not DATA_FILE.exists():
+        print("No expenses found.")
+        return
+
+    df = pd.read_csv(DATA_FILE)
+
+    if df.empty:
+        print("No expenses recorded yet.")
+        return
+
+    print("\n1. Search by Expense ID")
+    print("2. Search by Category")
+    print("3. Search by Date")
+
+    choice = input("\nEnter your choice: ")
+
+    if choice == "1":
+
+        try:
+            expense_id = int(input("Enter Expense ID: "))
+
+            result = df[df["expense_id"] == expense_id]
+
+        except ValueError:
+            print("Please enter a valid Expense ID.")
+            return
+
+    elif choice == "2":
+
+        category = input("Enter Category: ")
+
+        result = df[
+            df["category"].str.contains(
+                category,
+                case=False,
+                na=False
+            )
+        ]
+
+    elif choice == "3":
+
+        date = input("Enter Date (YYYY-MM-DD): ")
+
+        try:
+            datetime.strptime(date, "%Y-%m-%d")
+        except ValueError:
+            print("Invalid date format.")
+            return
+
+        result = df[df["date"] == date]
+
+    else:
+        print("Invalid choice.")
+        return
+
+    if result.empty:
+        print("\nNo matching expenses found.")
+    else:
+        print("\n----- SEARCH RESULTS -----")
+        print(result.to_string(index=False))
+
+
 # Main menu
 def main():
 
@@ -218,7 +285,8 @@ def main():
         print("2. View All Expenses")
         print("3. Update Expense")
         print("4. Delete Expense")
-        print("5. Exit")
+        print("5. Search Expense")
+        print("6. Exit")
 
         choice = input("\nEnter your choice: ")
 
@@ -235,11 +303,14 @@ def main():
             delete_expense()
 
         elif choice == "5":
+            search_expense()
+
+        elif choice == "6":
             print("Thank you for using the Expense Analysis System!")
             break
 
         else:
-            print("Invalid choice. Please select 1, 2, 3, 4, or 5.")
+            print("Invalid choice. Please select 1, 2, 3, 4, 5, or 6.")
 
 
 # Run the application
