@@ -2,10 +2,13 @@ import pandas as pd
 from pathlib import Path
 from datetime import datetime
 
-# Location of the expense CSV file
+# Get the location of the CSV file
 DATA_FILE = Path(__file__).resolve().parent.parent / "data" / "expenses.csv"
 
-# Columns of our expense dataset
+# Create data folder if it doesn't exist
+DATA_FILE.parent.mkdir(parents=True, exist_ok=True)
+
+# Define columns
 COLUMNS = [
     "expense_id",
     "date",
@@ -16,60 +19,112 @@ COLUMNS = [
 ]
 
 
+# Function to add a new expense
 def add_expense():
 
     print("\n----- ADD NEW EXPENSE -----")
 
-    date = input("Enter date (YYYY-MM-DD): ")
+    try:
+        date = input("Enter date (YYYY-MM-DD): ")
 
-    category = input("Enter category: ")
+        # Validate date format
+        datetime.strptime(date, "%Y-%m-%d")
 
-    description = input("Enter description: ")
+        category = input("Enter category: ")
+        description = input("Enter description: ")
 
-    amount = float(input("Enter amount: "))
+        amount = float(input("Enter amount: "))
 
-    payment_method = input("Enter payment method: ")
+        if amount <= 0:
+            print("Amount must be greater than zero.")
+            return
 
-    # Validate date
-    datetime.strptime(date, "%Y-%m-%d")
+        payment_method = input("Enter payment method: ")
 
-    # Validate amount
-    if amount <= 0:
-        print("Amount must be greater than zero.")
+        # Read existing expenses
+        if DATA_FILE.exists():
+            df = pd.read_csv(DATA_FILE)
+        else:
+            df = pd.DataFrame(columns=COLUMNS)
+
+        # Generate expense ID
+        if df.empty:
+            expense_id = 1
+        else:
+            expense_id = int(df["expense_id"].max()) + 1
+
+        # Create new expense
+        new_expense = {
+            "expense_id": expense_id,
+            "date": date,
+            "category": category,
+            "description": description,
+            "amount": amount,
+            "payment_method": payment_method
+        }
+
+        # Add new expense to DataFrame
+        df = pd.concat(
+            [df, pd.DataFrame([new_expense])],
+            ignore_index=True
+        )
+
+        # Save expenses
+        df.to_csv(DATA_FILE, index=False)
+
+        print("\nExpense added successfully!")
+
+    except ValueError:
+        print("Invalid input. Please enter a valid date and amount.")
+
+    except PermissionError:
+        print("Cannot access the CSV file. Close it if it is open elsewhere.")
+
+
+# Function to view all expenses
+def view_expenses():
+
+    print("\n----- ALL EXPENSES -----")
+
+    if not DATA_FILE.exists():
+        print("No expenses found.")
         return
 
-    # Check whether CSV file already exists
-    if DATA_FILE.exists():
-        df = pd.read_csv(DATA_FILE)
-    else:
-        df = pd.DataFrame(columns=COLUMNS)
+    df = pd.read_csv(DATA_FILE)
 
-    # Generate a new expense ID
     if df.empty:
-        expense_id = 1
-    else:
-        expense_id = int(df["expense_id"].max()) + 1
+        print("No expenses recorded yet.")
+        return
 
-    # Create a new expense record
-    new_expense = {
-        "expense_id": expense_id,
-        "date": date,
-        "category": category,
-        "description": description,
-        "amount": amount,
-        "payment_method": payment_method
-    }
+    print(df.to_string(index=False))
 
-    # Add the new record to the DataFrame
-    df = pd.concat(
-        [df, pd.DataFrame([new_expense])],
-        ignore_index=True
-    )
 
-    # Save the DataFrame into CSV
-    df.to_csv(DATA_FILE, index=False)
+# Main menu
+def main():
 
-    print("\nExpense added successfully!")
-    
+    while True:
+
+        print("\n===== PERSONAL EXPENSE ANALYSIS SYSTEM =====")
+        print("1. Add Expense")
+        print("2. View All Expenses")
+        print("3. Exit")
+
+        choice = input("\nEnter your choice: ")
+
+        if choice == "1":
+            add_expense()
+
+        elif choice == "2":
+            view_expenses()
+
+        elif choice == "3":
+            print("Thank you for using the Expense Analysis System!")
+            break
+
+        else:
+            print("Invalid choice. Please select 1, 2, or 3.")
+
+
+# Run the application
 if __name__ == "__main__":
- add_expense()
+    main()
