@@ -166,6 +166,48 @@ def update_expense():
         print("Cannot access the CSV file. Close it if it is open elsewhere.")
 
 
+# Function to delete an existing expense
+def delete_expense():
+
+    print("\n----- DELETE EXPENSE -----")
+
+    if not DATA_FILE.exists():
+        print("No expenses found.")
+        return
+
+    df = pd.read_csv(DATA_FILE)
+
+    if df.empty:
+        print("No expenses available to delete.")
+        return
+
+    # Display existing expenses
+    print(df.to_string(index=False))
+
+    try:
+        # Ask for expense ID
+        expense_id = int(input("\nEnter Expense ID to delete: "))
+
+        # Check whether ID exists
+        if expense_id not in df["expense_id"].values:
+            print("Expense ID not found.")
+            return
+
+        # Delete the selected expense
+        df = df[df["expense_id"] != expense_id]
+
+        # Save remaining expenses
+        df.to_csv(DATA_FILE, index=False)
+
+        print("\nExpense deleted successfully!")
+
+    except ValueError:
+        print("Invalid input. Please enter a valid Expense ID.")
+
+    except PermissionError:
+        print("Cannot access the CSV file. Close it if it is open elsewhere.")
+
+
 # Main menu
 def main():
 
@@ -175,7 +217,8 @@ def main():
         print("1. Add Expense")
         print("2. View All Expenses")
         print("3. Update Expense")
-        print("4. Exit")
+        print("4. Delete Expense")
+        print("5. Exit")
 
         choice = input("\nEnter your choice: ")
 
@@ -189,11 +232,14 @@ def main():
             update_expense()
 
         elif choice == "4":
+            delete_expense()
+
+        elif choice == "5":
             print("Thank you for using the Expense Analysis System!")
             break
 
         else:
-            print("Invalid choice. Please select 1, 2, 3, or 4.")
+            print("Invalid choice. Please select 1, 2, 3, 4, or 5.")
 
 
 # Run the application
